@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Global Parking Challenge — Demo</title>
+<style>
+:root{--bg:#0b1220;--panel:#131f33;--muted:#9fb0c8;--gold:#f5bd4f;--green:#42d392;--line:#263650}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#15243b);color:#f5f7fb;font-family:Arial,sans-serif}
+header{padding:20px max(18px,calc((100% - 1050px)/2));display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:12px}
+.brand{font-weight:800;font-size:20px;letter-spacing:.4px}.brand span{color:var(--gold)}
+.pill{border:1px solid #52627b;border-radius:99px;padding:7px 12px;color:var(--muted);font-size:12px}
+main{max-width:1050px;margin:28px auto;padding:0 18px;display:grid;grid-template-columns:1.4fr .8fr;gap:20px}
+.card{background:rgba(19,31,51,.96);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 15px 45px #0003}
+h1{font-size:clamp(25px,4vw,38px);margin:0 0 8px}h2{font-size:19px;margin:0 0 14px}.sub{color:var(--muted);line-height:1.55;margin:0 0 20px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.stat{background:#0d1728;border:1px solid var(--line);border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted);font-size:11px}.stat b{display:block;margin-top:5px;font-size:20px;color:var(--gold)}
+canvas{width:100%;height:auto;display:block;border-radius:12px;background:#344b43;border:1px solid #60766b;touch-action:none}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:230px;margin:14px auto 0}.controls button{padding:13px;font-size:20px}
+button{border:0;border-radius:10px;background:var(--gold);color:#172033;font-weight:800;padding:12px 15px;cursor:pointer}button.secondary{background:#263852;color:#fff;border:1px solid #3a4d69}button:active{transform:scale(.97)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.sidebox{background:#0d1728;border:1px solid var(--line);padding:14px;border-radius:12px;margin:12px 0}.sidebox p{color:var(--muted);font-size:13px;line-height:1.5;margin:7px 0 0}
+.notice{font-size:12px;color:#f6d99a;line-height:1.5;background:#332914;border:1px solid #725627;padding:12px;border-radius:10px;margin-top:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(max-width:760px){main{grid-template-columns:1fr;margin:18px auto}header{padding:16px 18px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="brand">GLOBAL <span>PARKING</span> CHALLENGE</div><div class="pill">PLAYABLE DEMO · v1.0</div></header>
+<main>
+<section class="card">
+<h1>Park it perfectly.</h1>
+<p class="sub">Drive carefully, avoid obstacles and park inside the glowing bay. Play on desktop or mobile.</p>
+<div class="stats">
+ <div class="stat"><small>LEVEL</small><b id="level">1</b></div>
+ <div class="stat"><small>DEMO COINS</small><b id="coins">0</b></div>
+ <div class="stat"><small>ATTEMPTS</small><b id="attempts">0</b></div>
+</div>
+<canvas id="game" width="640" height="420" aria-label="Car parking game"></canvas>
+<div class="controls">
+ <span></span><button class="secondary" data-dir="up">▲</button><span></span>
+ <button class="secondary" data-dir="left">◀</button><button class="secondary" data-dir="down">▼</button><button class="secondary" data-dir="right">▶</button>
+</div>
+<div class="actions"><button id="restart">Restart level</button><button class="secondary" id="next">Next level</button></div>
+<p id="message" class="sub" style="margin:12px 0 0">Use arrow keys or the controls to move your car.</p>
+</section>
+<aside class="card">
+<h2>Player dashboard</h2>
+<div class="sidebox"><b>🏆 Daily challenge</b><p>Complete a level with fewer than 12 moves. Challenge progress is local to this demo.</p></div>
+<div class="sidebox"><b>🚘 Garage</b><p>Car customisation, more vehicles and new maps can be added in future versions.</p></div>
+<div class="sidebox"><b>🌍 Global leaderboard</b><p>Demo only. A real global leaderboard requires a secure backend and player accounts.</p></div>
+<div class="notice"><b>Demo currency only:</b> Coins are virtual game points. They have no cash value, cannot be withdrawn and are not redeemable for money.</div>
+<h2 style="margin-top:20px">Business revenue plan</h2>
+<p class="sub" style="font-size:13px">Potential future revenue: approved website ads, optional cosmetic purchases and sponsorships. Never promise earnings to players for simply playing.</p>
+</aside>
+</main>
+<footer>© 2026 Global Parking Challenge · Prototype, not a live money or prize game.</footer>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d');
+let level=1,coins=0,attempts=0,moves=0,car={x:75,y:330,a:0},won=false;
+const levels=[
+ {goal:{x:500,y:65,w:85,h:65},blocks:[{x:210,y:0,w:24,h:260},{x:350,y:160,w:24,h:260},{x:430,y:0,w:24,h:100}]},
+ {goal:{x:500,y:330,w:85,h:65},blocks:[{x:170,y:120,w:24,h:300},{x:300,y:0,w:24,h:260},{x:420,y:120,w:24,h:300}]},
+ {goal:{x:500,y:65,w:85,h:65},blocks:[{x:170,y:0,w:24,h:270},{x:300,y:150,w:24,h:270},{x:430,y:0,w:24,h:110}]}
+];
+function draw(){
+ ctx.clearRect(0,0,640,420);ctx.fillStyle='#405b4d';ctx.fillRect(0,0,640,420);
+ ctx.strokeStyle='#789080';ctx.lineWidth=2;ctx.setLineDash([18,14]);for(let y=105;y<420;y+=105){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(640,y);ctx.stroke()}ctx.setLineDash([]);
+ let L=levels[(level-1)%levels.length],g=L.goal;
+ ctx.fillStyle='#1b8c66';ctx.fillRect(g.x,g.y,g.w,g.h);ctx.strokeStyle='#7cf2b8';ctx.lineWidth=4;ctx.strokeRect(g.x,g.y,g.w,g.h);
+ ctx.fillStyle='#d5ffe9';ctx.font='bold 13px Arial';ctx.fillText('PARK HERE',g.x+7,g.y+36);
+ L.blocks.forEach(b=>{ctx.fillStyle='#263443';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#f3c34e';for(let y=b.y;y<b.y+b.h;y+=28)ctx.fillRect(b.x,y, b.w,7)});
+ ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.a);ctx.fillStyle='#f4bd4e';ctx.fillRect(-22,-12,44,24);ctx.fillStyle='#203149';ctx.fillRect(-8,-10,17,20);ctx.fillStyle='#fff';ctx.fillRect(13,-8,5,5);ctx.fillRect(13,3,5,5);ctx.restore();
+ ctx.fillStyle='#eaf1ed';ctx.font='12px Arial';ctx.fillText('START',25,390);
+}
+function update(){document.getElementById('level').textContent=level;document.getElementById('coins').textContent=coins;document.getElementById('attempts').textContent=attempts}
+function move(d){if(won)return;let old={...car};let step=12;if(d==='up'){car.y-=step;car.a=-Math.PI/2}if(d==='down'){car.y+=step;car.a=Math.PI/2}if(d==='left'){car.x-=step;car.a=Math.PI}if(d==='right'){car.x+=step;car.a=0}car.x=Math.max(25,Math.min(615,car.x));car.y=Math.max(20,Math.min(400,car.y));moves++;
+ let L=levels[(level-1)%levels.length],hit=L.blocks.some(b=>car.x+17>b.x&&car.x-17<b.x+b.w&&car.y+13>b.y&&car.y-13<b.y+b.h);
+ if(hit){car=old;document.getElementById('message').textContent='Oops! You hit an obstacle. Try another route.'}
+ let g=L.goal;if(car.x>g.x+8&&car.x<g.x+g.w-8&&car.y>g.y+8&&car.y<g.y+g.h-8){won=true;coins+=100;document.getElementById('message').textContent='🎉 Perfect parking! +100 demo coins. Select Next level to continue.'}
+ draw();update();
+}
+function reset(){car={x:75,y:330,a:0};moves=0;won=false;attempts++;document.getElementById('message').textContent='Level restarted. Find a clear route to the parking bay.';draw();update()}
+document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>move(b.dataset.dir)));
+document.addEventListener('keydown',e=>{let m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};if(m[e.key]){e.preventDefault();move(m[e.key])}});
+document.getElementById('restart').onclick=reset;
+document.getElementById('next').onclick=()=>{if(!won){document.getElementById('message').textContent='Complete the current level first.';return}level++;reset()};
+draw();update();
+</script>
+</body></html>
