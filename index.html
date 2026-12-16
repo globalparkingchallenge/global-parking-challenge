@@ -1,89 +1,43 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
-<title>Global Parking Challenge — Demo</title>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#08111f"><title>Global Parking Challenge — Open World 3D</title>
 <style>
-:root{--bg:#0b1220;--panel:#131f33;--muted:#9fb0c8;--gold:#f5bd4f;--green:#42d392;--line:#263650}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#15243b);color:#f5f7fb;font-family:Arial,sans-serif}
-header{padding:20px max(18px,calc((100% - 1050px)/2));display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);gap:12px}
-.brand{font-weight:800;font-size:20px;letter-spacing:.4px}.brand span{color:var(--gold)}
-.pill{border:1px solid #52627b;border-radius:99px;padding:7px 12px;color:var(--muted);font-size:12px}
-main{max-width:1050px;margin:28px auto;padding:0 18px;display:grid;grid-template-columns:1.4fr .8fr;gap:20px}
-.card{background:rgba(19,31,51,.96);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 15px 45px #0003}
-h1{font-size:clamp(25px,4vw,38px);margin:0 0 8px}h2{font-size:19px;margin:0 0 14px}.sub{color:var(--muted);line-height:1.55;margin:0 0 20px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.stat{background:#0d1728;border:1px solid var(--line);border-radius:12px;padding:12px}.stat small{display:block;color:var(--muted);font-size:11px}.stat b{display:block;margin-top:5px;font-size:20px;color:var(--gold)}
-canvas{width:100%;height:auto;display:block;border-radius:12px;background:#344b43;border:1px solid #60766b;touch-action:none}
-.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:230px;margin:14px auto 0}.controls button{padding:13px;font-size:20px}
-button{border:0;border-radius:10px;background:var(--gold);color:#172033;font-weight:800;padding:12px 15px;cursor:pointer}button.secondary{background:#263852;color:#fff;border:1px solid #3a4d69}button:active{transform:scale(.97)}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.sidebox{background:#0d1728;border:1px solid var(--line);padding:14px;border-radius:12px;margin:12px 0}.sidebox p{color:var(--muted);font-size:13px;line-height:1.5;margin:7px 0 0}
-.notice{font-size:12px;color:#f6d99a;line-height:1.5;background:#332914;border:1px solid #725627;padding:12px;border-radius:10px;margin-top:14px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
-@media(max-width:760px){main{grid-template-columns:1fr;margin:18px auto}header{padding:16px 18px}.card{padding:16px}}
-</style>
-</head>
-<body>
-<header><div class="brand">GLOBAL <span>PARKING</span> CHALLENGE</div><div class="pill">PLAYABLE DEMO · v1.0</div></header>
-<main>
-<section class="card">
-<h1>Park it perfectly.</h1>
-<p class="sub">Drive carefully, avoid obstacles and park inside the glowing bay. Play on desktop or mobile.</p>
-<div class="stats">
- <div class="stat"><small>LEVEL</small><b id="level">1</b></div>
- <div class="stat"><small>DEMO COINS</small><b id="coins">0</b></div>
- <div class="stat"><small>ATTEMPTS</small><b id="attempts">0</b></div>
-</div>
-<canvas id="game" width="640" height="420" aria-label="Car parking game"></canvas>
-<div class="controls">
- <span></span><button class="secondary" data-dir="up">▲</button><span></span>
- <button class="secondary" data-dir="left">◀</button><button class="secondary" data-dir="down">▼</button><button class="secondary" data-dir="right">▶</button>
-</div>
-<div class="actions"><button id="restart">Restart level</button><button class="secondary" id="next">Next level</button></div>
-<p id="message" class="sub" style="margin:12px 0 0">Use arrow keys or the controls to move your car.</p>
-</section>
-<aside class="card">
-<h2>Player dashboard</h2>
-<div class="sidebox"><b>🏆 Daily challenge</b><p>Complete a level with fewer than 12 moves. Challenge progress is local to this demo.</p></div>
-<div class="sidebox"><b>🚘 Garage</b><p>Car customisation, more vehicles and new maps can be added in future versions.</p></div>
-<div class="sidebox"><b>🌍 Global leaderboard</b><p>Demo only. A real global leaderboard requires a secure backend and player accounts.</p></div>
-<div class="notice"><b>Demo currency only:</b> Coins are virtual game points. They have no cash value, cannot be withdrawn and are not redeemable for money.</div>
-<h2 style="margin-top:20px">Business revenue plan</h2>
-<p class="sub" style="font-size:13px">Potential future revenue: approved website ads, optional cosmetic purchases and sponsorships. Never promise earnings to players for simply playing.</p>
-</aside>
-</main>
-<footer>© 2026 Global Parking Challenge · Prototype, not a live money or prize game.</footer>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08111f;color:#fff;font-family:system-ui,Arial;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}
+.top{position:fixed;z-index:3;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}.brand,.stats,.mission{background:#071321dc;border:1px solid #ffffff25;border-radius:14px;padding:10px 13px;backdrop-filter:blur(9px)}.brand b{display:block;font-size:13px;letter-spacing:1px}.brand small{font-size:10px;color:#a9bacd;letter-spacing:2px}.stats{font-size:12px}.stats b{color:#ffc857;margin-left:4px}.mission{position:fixed;z-index:3;top:76px;left:50%;transform:translateX(-50%);text-align:center;min-width:220px;font-size:12px}.mission strong{color:#51e0b0}.mission small{display:block;color:#b8c5d4;margin-top:3px}
+.controls{position:fixed;z-index:4;bottom:17px;left:0;right:0;padding:0 17px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}.pad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,54px);gap:6px;pointer-events:auto}.btn{border:1px solid #ffffff44;background:#0a1729df;color:white;border-radius:14px;font-size:19px;font-weight:800;touch-action:none;user-select:none}.btn:active,.btn.down{background:#ffc857;color:#18202b}.up{grid-column:2}.left{grid-column:1;grid-row:2}.down{grid-column:2;grid-row:2}.right{grid-column:3;grid-row:2}.pedals{display:flex;gap:8px;pointer-events:auto}.pedals .btn{width:65px;height:65px;font-size:11px}.gas{background:#147a60dd}.brake{background:#8d2938dd}.hint{position:fixed;z-index:3;bottom:157px;left:50%;transform:translateX(-50%);font-size:10px;color:#e1e9ef;background:#071321b8;padding:6px 10px;border-radius:20px;white-space:nowrap}
+#msg{position:fixed;z-index:5;top:43%;left:50%;transform:translate(-50%,-50%);background:#071321ed;border:1px solid #51e0b0;border-radius:14px;padding:13px 17px;font-weight:800;text-align:center;opacity:0;transition:.2s;pointer-events:none}#msg.show{opacity:1}
+#start{position:fixed;z-index:9;inset:0;background:linear-gradient(135deg,#06101eef,#0b2034ef);display:grid;place-items:center;padding:20px}.card{width:min(430px,100%);padding:25px;border:1px solid #ffffff25;border-radius:23px;background:linear-gradient(145deg,#14263b,#091321);text-align:center;box-shadow:0 20px 80px #0009}.logo{width:60px;height:60px;margin:auto;border-radius:18px;background:linear-gradient(135deg,#ffe08a,#e99b25);display:grid;place-items:center;font-size:30px}.card h1{font-size:23px;line-height:1.1}.card p{font-size:13px;color:#b6c5d7;line-height:1.55}.card button{width:100%;border:0;border-radius:13px;background:linear-gradient(90deg,#ffd36d,#ffad35);padding:14px;font-size:15px;font-weight:900;color:#1b2430}.card small{display:block;color:#8193a8;font-size:10px;margin-top:13px}
+@media(min-width:800px){.pad{grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,62px)}.pedals .btn{width:78px;height:78px}.hint{bottom:175px}}
+</style></head><body>
+<div id="game"></div><div class="top"><div class="brand"><b>GLOBAL PARKING</b><small>OPEN WORLD • 3D</small></div><div class="stats">COINS <b id="coins">0</b>　 LEVEL <b id="level">1</b></div></div>
+<div class="mission"><strong id="mt">MISSION 01 · CITY PARKING</strong><small id="ms">Drive into the glowing parking bay</small></div>
+<div id="msg"></div><div class="hint">WASD / ARROWS or touch controls • Park in the glowing bay</div>
+<div class="controls"><div class="pad"><button class="btn up" id="up">▲</button><button class="btn left" id="left">◀</button><button class="btn down" id="down">▼</button><button class="btn right" id="right">▶</button></div><div class="pedals"><button class="btn brake" id="brake">BRAKE</button><button class="btn gas" id="gas">DRIVE</button></div></div>
+<div id="start"><div class="card"><div class="logo">🚘</div><h1>GLOBAL PARKING<br>CHALLENGE</h1><p>Explore a mini 3D city, drive your car and complete parking missions. Earn virtual coins as you progress.</p><button id="play">ENTER THE CITY</button><small>FREE DEMO • VIRTUAL COINS HAVE NO CASH VALUE</small></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const c=document.getElementById('game'),ctx=c.getContext('2d');
-let level=1,coins=0,attempts=0,moves=0,car={x:75,y:330,a:0},won=false;
-const levels=[
- {goal:{x:500,y:65,w:85,h:65},blocks:[{x:210,y:0,w:24,h:260},{x:350,y:160,w:24,h:260},{x:430,y:0,w:24,h:100}]},
- {goal:{x:500,y:330,w:85,h:65},blocks:[{x:170,y:120,w:24,h:300},{x:300,y:0,w:24,h:260},{x:420,y:120,w:24,h:300}]},
- {goal:{x:500,y:65,w:85,h:65},blocks:[{x:170,y:0,w:24,h:270},{x:300,y:150,w:24,h:270},{x:430,y:0,w:24,h:110}]}
-];
-function draw(){
- ctx.clearRect(0,0,640,420);ctx.fillStyle='#405b4d';ctx.fillRect(0,0,640,420);
- ctx.strokeStyle='#789080';ctx.lineWidth=2;ctx.setLineDash([18,14]);for(let y=105;y<420;y+=105){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(640,y);ctx.stroke()}ctx.setLineDash([]);
- let L=levels[(level-1)%levels.length],g=L.goal;
- ctx.fillStyle='#1b8c66';ctx.fillRect(g.x,g.y,g.w,g.h);ctx.strokeStyle='#7cf2b8';ctx.lineWidth=4;ctx.strokeRect(g.x,g.y,g.w,g.h);
- ctx.fillStyle='#d5ffe9';ctx.font='bold 13px Arial';ctx.fillText('PARK HERE',g.x+7,g.y+36);
- L.blocks.forEach(b=>{ctx.fillStyle='#263443';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='#f3c34e';for(let y=b.y;y<b.y+b.h;y+=28)ctx.fillRect(b.x,y, b.w,7)});
- ctx.save();ctx.translate(car.x,car.y);ctx.rotate(car.a);ctx.fillStyle='#f4bd4e';ctx.fillRect(-22,-12,44,24);ctx.fillStyle='#203149';ctx.fillRect(-8,-10,17,20);ctx.fillStyle='#fff';ctx.fillRect(13,-8,5,5);ctx.fillRect(13,3,5,5);ctx.restore();
- ctx.fillStyle='#eaf1ed';ctx.font='12px Arial';ctx.fillText('START',25,390);
-}
-function update(){document.getElementById('level').textContent=level;document.getElementById('coins').textContent=coins;document.getElementById('attempts').textContent=attempts}
-function move(d){if(won)return;let old={...car};let step=12;if(d==='up'){car.y-=step;car.a=-Math.PI/2}if(d==='down'){car.y+=step;car.a=Math.PI/2}if(d==='left'){car.x-=step;car.a=Math.PI}if(d==='right'){car.x+=step;car.a=0}car.x=Math.max(25,Math.min(615,car.x));car.y=Math.max(20,Math.min(400,car.y));moves++;
- let L=levels[(level-1)%levels.length],hit=L.blocks.some(b=>car.x+17>b.x&&car.x-17<b.x+b.w&&car.y+13>b.y&&car.y-13<b.y+b.h);
- if(hit){car=old;document.getElementById('message').textContent='Oops! You hit an obstacle. Try another route.'}
- let g=L.goal;if(car.x>g.x+8&&car.x<g.x+g.w-8&&car.y>g.y+8&&car.y<g.y+g.h-8){won=true;coins+=100;document.getElementById('message').textContent='🎉 Perfect parking! +100 demo coins. Select Next level to continue.'}
- draw();update();
-}
-function reset(){car={x:75,y:330,a:0};moves=0;won=false;attempts++;document.getElementById('message').textContent='Level restarted. Find a clear route to the parking bay.';draw();update()}
-document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>move(b.dataset.dir)));
-document.addEventListener('keydown',e=>{let m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};if(m[e.key]){e.preventDefault();move(m[e.key])}});
-document.getElementById('restart').onclick=reset;
-document.getElementById('next').onclick=()=>{if(!won){document.getElementById('message').textContent='Complete the current level first.';return}level++;reset()};
-draw();update();
-</script>
-</body></html>
+(()=>{const root=document.getElementById('game');if(!window.THREE){root.innerHTML='<p style="color:white;padding:24px">3D engine could not load. Check your internet and reload.</p>';return}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b9d0);scene.fog=new THREE.Fog(0x91b9d0,65,175);const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4f4ff,0x53634c,1.45));const sun=new THREE.DirectionalLight(0xfff1d3,1.25);sun.position.set(-35,60,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-85;sun.shadow.camera.right=85;sun.shadow.camera.top=85;sun.shadow.camera.bottom=-85;scene.add(sun);
+const M=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+function addBox(parent,x,y,z,w,h,d,material,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(220,220),M(0x6e956c));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);const asphalt=M(0x303a46),stripe=M(0xe7e6d8);
+function roadX(z){addBox(scene,0,.015,z,180,.04,13,asphalt,false);for(let x=-85;x<90;x+=12)addBox(scene,x,.045,z,5,.025,.18,stripe,false)}
+function roadZ(x){addBox(scene,x,.02,0,13,.04,180,asphalt,false);for(let z=-85;z<90;z+=12)addBox(scene,x,.05,z,.18,.025,5,stripe,false)}
+[0,42,-42].forEach(roadX);[0,42,-42].forEach(roadZ);
+const colors=[0xc9d3d8,0xd9c8ad,0x9eb8c5,0xb7c3b4,0xd1b8a5,0x9eabbc],glass=M(0x8bb8c9,.25,.2);
+for(let gx=-3;gx<=3;gx++)for(let gz=-3;gz<=3;gz++){if(Math.abs(gx)<=1&&Math.abs(gz)<=1)continue;const x=gx*25+(Math.random()-.5)*3,z=gz*25+(Math.random()-.5)*3,w=9+Math.random()*5,d=9+Math.random()*5,h=8+Math.random()*24;addBox(scene,x,h/2,z,w,h,d,M(colors[Math.floor(Math.random()*colors.length)]));addBox(scene,x,h+.12,z,w*.88,.25,d*.88,M(0x566b7b),false);for(let yy=2.5;yy<h-1;yy+=3.5)addBox(scene,x,yy,z+d/2+.012,w*.78,.85,.04,glass,false)}
+const trunk=M(0x76513a),leaf=M(0x397b50);for(let x=-78;x<=78;x+=13)for(const z of [-10,10,32,52])if(Math.random()<.6){const t=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,2,7),trunk);t.position.set(x,1,z);scene.add(t);const l=new THREE.Mesh(new THREE.SphereGeometry(1.25,8,7),leaf);l.position.set(x,2.7,z);l.castShadow=true;scene.add(l)}
+addBox(scene,25,.03,19,30,.08,20,M(0x535d65),false);const bay=new THREE.Group();bay.position.set(31,.1,19);scene.add(bay);const base=new THREE.Mesh(new THREE.PlaneGeometry(5.5,8),new THREE.MeshBasicMaterial({color:0x32f3a5,transparent:true,opacity:.22,side:THREE.DoubleSide}));base.rotation.x=-Math.PI/2;bay.add(base);const glow=M(0x38ffad,.35,.1);addBox(bay,-2.75,.05,0,.13,.12,8,glow,false);addBox(bay,2.75,.05,0,.13,.12,8,glow,false);addBox(bay,0,.05,-4,5.5,.12,.13,glow,false);addBox(bay,0,.05,4,5.5,.12,.13,glow,false);const marker=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.12,24),new THREE.MeshBasicMaterial({color:0x8dffcf}));marker.position.y=.15;bay.add(marker);
+const car=new THREE.Group();scene.add(car);car.position.set(0,0,18);const body=M(0xe23e48,.32,.35),rubber=M(0x15191e),rim=M(0xc6d4dc,.25,.65);
+addBox(car,0,.78,0,2.1,.75,4.1,body);addBox(car,0,1.36,-.28,1.72,.75,2.15,glass);addBox(car,0,1.72,-.28,1.7,.12,2.05,body);
+for(const x of [-1.04,1.04])for(const z of [-1.35,1.35]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.28,16),rubber);wh.rotation.z=Math.PI/2;wh.position.set(x,.45,z);wh.castShadow=true;car.add(wh);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.3,12),rim);hub.rotation.z=Math.PI/2;hub.position.copy(wh.position);car.add(hub)}
+for(const x of [-.68,.68])addBox(car,x,.82,-2.07,.42,.22,.08,M(0xffe7a1),false);
+const state={};const aliases={up:'ArrowUp',down:'ArrowDown',left:'ArrowLeft',right:'ArrowRight',gas:'w',brake:'s'};for(const [id,key] of Object.entries(aliases)){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();state[key]=true;el.classList.add('down')});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>{state[key]=false;el.classList.remove('down')}))}
+addEventListener('keydown',e=>{state[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow')||e.key===' ')e.preventDefault()},{passive:false});addEventListener('keyup',e=>state[e.key.toLowerCase()]=false);
+let speed=0,coins=0,level=1,done=false,started=false;const show=t=>{const el=document.getElementById('msg');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)};document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';show('MISSION STARTED — FIND THE GREEN PARKING BAY')};
+function update(dt,now){if(!started)return;const f=state.w||state.arrowup,b=state.s||state.arrowdown,l=state.a||state.arrowleft,r=state.d||state.arrowright;if(f)speed=Math.min(.34,speed+.006*dt);else if(b)speed=Math.max(-.17,speed-.005*dt);else speed*=Math.pow(.965,dt);if(state.brake||state[' '])speed*=Math.pow(.88,dt);const steer=(l?1:0)-(r?1:0);car.rotation.y+=steer*speed*.055*dt;car.position.x-=Math.sin(car.rotation.y)*speed*dt*2.1;car.position.z-=Math.cos(car.rotation.y)*speed*dt*2.1;car.position.x=Math.max(-88,Math.min(88,car.position.x));car.position.z=Math.max(-88,Math.min(88,car.position.z));const off=new THREE.Vector3(Math.sin(car.rotation.y)*10,7.5,Math.cos(car.rotation.y)*10);camera.position.lerp(car.position.clone().add(off),1-Math.pow(.001,dt));camera.lookAt(car.position.x,1,car.position.z);const dx=car.position.x-31,dz=car.position.z-19;if(!done&&Math.hypot(dx,dz)<3.1&&Math.abs(speed)<.07){done=true;coins+=100;document.getElementById('coins').textContent=coins;show('PARKING COMPLETE! +100 VIRTUAL COINS');document.getElementById('ms').textContent='Great parking! Next mission loading...';setTimeout(()=>{level++;document.getElementById('level').textContent=level;done=false;car.position.set(0,0,18);car.rotation.y=0;speed=0;document.getElementById('mt').textContent='MISSION '+String(level).padStart(2,'0')+' · CITY PARKING';document.getElementById('ms').textContent='Drive into the glowing parking bay';},2400)}marker.position.y=.15+Math.sin(now*.003)*.09}
+let prev=performance.now();function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-prev)/16.67,2);prev=now;update(dt,now);renderer.render(scene,camera)}loop(prev);camera.position.set(0,8,29);camera.lookAt(0,0,18);addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+})();
+</script></body></html>
